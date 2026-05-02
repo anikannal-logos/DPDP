@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DPDP Act 2023 + Rules 2025 — Expert Review</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --border: #dee2e6;
+      --text: #212529;
+      --text-muted: #6c757d;
+      --accent: #2563eb;
+      --accent-light: #dbeafe;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --purple: #7c3aed;
+      --purple-bg: #ede9fe;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* ── Reviewer gate ── */
+    .reviewer-gate {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .reviewer-gate.hidden {
+      display: none;
+    }
+
+    .gate-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 40px;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    .gate-card h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .gate-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .gate-card label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .gate-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .gate-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-light);
+    }
+
+    .gate-btn {
+      width: 100%;
+      padding: 10px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .gate-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .gate-btn:disabled {
+      background: var(--border);
+      cursor: not-allowed;
+    }
+
+    .gate-error {
+      color: var(--red);
+      font-size: 12px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 32px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .header .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .reviewer-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .reviewer-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .reviewer-name {
+      font-weight: 500;
+    }
+
+    .change-reviewer {
+      font-size: 12px;
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      font-family: inherit;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 0;
+      margin-top: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .tab {
+      padding: 8px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.15s;
+    }
+
+    .tab:hover {
+      color: var(--text);
+    }
+
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab .badge {
+      display: inline-block;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 10px;
+      margin-left: 6px;
+      font-weight: 600;
+    }
+
+    .tab.active .badge {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 24px;
+      padding: 12px 32px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .stat-dot.pending {
+      background: var(--border);
+    }
+
+    .stat-dot.approved {
+      background: var(--green);
+    }
+
+    .stat-dot.flagged {
+      background: var(--amber);
+    }
+
+    .stat-dot.rejected {
+      background: var(--red);
+    }
+
+    .content {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 32px 100px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* ── Cards ── */
+    .rule-card,
+    .chk-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+
+    .rule-card.status-approved,
+    .chk-card.status-approved {
+      border-left: 3px solid var(--green);
+    }
+
+    .rule-card.status-flagged,
+    .chk-card.status-flagged {
+      border-left: 3px solid var(--amber);
+    }
+
+    .rule-card.status-rejected,
+    .chk-card.status-rejected {
+      border-left: 3px solid var(--red);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 16px 20px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card-header:hover {
+      background: #f8f9fb;
+    }
+
+    .card-id {
+      font-family: 'SF Mono', 'Consolas', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      min-width: 80px;
+    }
+
+    .card-title {
+      flex: 1;
+      font-size: 14px;
+      padding: 0 16px;
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .severity-badge,
+    .type-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .severity-Critical {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .severity-High {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .severity-Medium {
+      background: var(--purple-bg);
+      color: var(--purple);
+    }
+
+    .severity-Low {
+      background: var(--bg);
+      color: var(--text-muted);
+    }
+
+    .type-Document {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .type-Record {
+      background: var(--purple-bg);
+      color: var(--purple);
+    }
+
+    .type-Attestation {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .expand-icon {
+      color: var(--text-muted);
+      font-size: 12px;
+      transition: transform 0.2s;
+      width: 20px;
+      text-align: center;
+    }
+
+    .card-body {
+      display: none;
+      padding: 0 20px 16px;
+      border-top: 1px solid var(--bg);
+    }
+
+    .card-body.open {
+      display: block;
+    }
+
+    .detail-row {
+      display: flex;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .detail-label {
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 120px;
+      flex-shrink: 0;
+    }
+
+    .detail-value {
+      color: var(--text);
+    }
+
+    .keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .keyword {
+      background: var(--bg);
+      padding: 1px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .rule-link {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-family: monospace;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .rule-link:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* ── Review controls ── */
+    .review-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .review-section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .review-buttons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .review-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .review-btn:hover {
+      border-color: var(--text-muted);
+    }
+
+    .review-btn.selected-approved {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    .review-btn.selected-flagged {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .review-btn.selected-rejected {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .comment-input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 36px;
+      color: var(--text);
+    }
+
+    .comment-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-light);
+    }
+
+    /* ── Previous reviews ── */
+    .previous-reviews {
+      margin-top: 14px;
+    }
+
+    .prev-review {
+      display: flex;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .prev-reviewer-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 10px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .prev-review-content {
+      flex: 1;
+    }
+
+    .prev-review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .prev-review-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .prev-review-status {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    .prev-review-status.approved {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .prev-review-status.flagged {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .prev-review-status.rejected {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .prev-review-comment {
+      color: var(--text-muted);
+    }
+
+    .prev-review-time {
+      color: var(--border);
+      font-size: 10px;
+      margin-top: 2px;
+    }
+
+    /* ── Footer bar ── */
+    .export-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .export-btn {
+      padding: 8px 20px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .export-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .export-btn:disabled {
+      background: var(--border);
+      cursor: not-allowed;
+    }
+
+    .export-btn.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .export-btn.secondary:hover {
+      background: var(--bg);
+    }
+
+    .export-btn.success {
+      background: var(--green);
+    }
+
+    .export-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .chk-rules-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--text-muted);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 2000;
+      transform: translateX(120%);
+      transition: transform 0.3s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast.success {
+      background: var(--green);
+      color: white;
+    }
+
+    .toast.error {
+      background: var(--red);
+      color: white;
+    }
+
+    /* ── Webhook config banner ── */
+    .config-banner {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .config-banner.hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Reviewer identity gate -->
+  <div class="reviewer-gate" id="reviewer-gate">
+    <div class="gate-card">
+      <h2>Welcome, Reviewer</h2>
+      <p>Enter your name and email to begin. Your feedback will be tied to your identity so multiple reviewers can
+        submit independently without overwriting each other.</p>
+      <label for="gate-name">Your name</label>
+      <input type="text" class="gate-input" id="gate-name" placeholder="e.g. Priya Sharma" autofocus>
+      <label for="gate-email">Your email</label>
+      <input type="email" class="gate-input" id="gate-email" placeholder="e.g. priya@example.com">
+      <button class="gate-btn" id="gate-btn" onclick="enterReview()" disabled>Start Reviewing</button>
+      <div class="gate-error" id="gate-error">Please enter both your name and email.</div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>DPDP Act 2023 + Rules 2025 — Expert Review</h1>
+        <div class="subtitle">DPDP Act 2023 + Rules 2025 &middot; 55 rules &middot; 17 checklist items
+        </div>
+      </div>
+      <div class="reviewer-info" id="reviewer-info" style="display:none">
+        <div class="reviewer-avatar" id="reviewer-avatar"></div>
+        <div>
+          <div class="reviewer-name" id="reviewer-name-display"></div>
+          <button class="change-reviewer" onclick="changeReviewer()">Switch reviewer</button>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab('rules')">
+        Compliance Rules <span class="badge" id="rules-count">55</span>
+      </button>
+      <button class="tab" onclick="switchTab('checklist')">
+        Evidence Checklist <span class="badge" id="chk-count">17</span>
+      </button>
+      <button class="tab" onclick="switchTab('matrix')">
+        Coverage Matrix
+      </button>
+    </div>
+  </div>
+
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat"><span class="stat-dot pending"></span> <span id="stat-pending">72</span> Pending</div>
+    <div class="stat"><span class="stat-dot approved"></span> <span id="stat-approved">0</span> Approved</div>
+    <div class="stat"><span class="stat-dot flagged"></span> <span id="stat-flagged">0</span> Needs Edit</div>
+    <div class="stat"><span class="stat-dot rejected"></span> <span id="stat-rejected">0</span> Rejected</div>
+  </div>
+
+  <div class="content">
+    <div class="config-banner" id="config-banner">
+      ⚠ Google Sheet webhook not configured. Reviews will be saved locally only. See
+      <code>google_apps_script_setup.md</code> for setup instructions.
+    </div>
+
+    <div class="panel active" id="panel-rules">
+      <div class="filter-bar">
+        <input type="text" class="search-input" id="rules-search" placeholder="Search rules..." oninput="filterRules()">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter(this, 'rules')">All</button>
+        <button class="filter-btn" data-filter="Critical" onclick="setFilter(this, 'rules')">Critical</button>
+        <button class="filter-btn" data-filter="High" onclick="setFilter(this, 'rules')">High</button>
+        <button class="filter-btn" data-filter="Medium" onclick="setFilter(this, 'rules')">Medium</button>
+        <button class="filter-btn" data-filter="Low" onclick="setFilter(this, 'rules')">Low</button>
+      </div>
+      <div id="rules-list"></div>
+    </div>
+
+    <div class="panel" id="panel-checklist">
+      <div class="filter-bar">
+        <input type="text" class="search-input" id="chk-search" placeholder="Search checklist..."
+          oninput="filterChecklist()">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter(this, 'checklist')">All</button>
+        <button class="filter-btn" data-filter="Document" onclick="setFilter(this, 'checklist')">Document</button>
+        <button class="filter-btn" data-filter="Record" onclick="setFilter(this, 'checklist')">Record</button>
+        <button class="filter-btn" data-filter="Attestation" onclick="setFilter(this, 'checklist')">Attestation</button>
+      </div>
+      <div id="chk-list"></div>
+    </div>
+
+    <div class="panel" id="panel-matrix">
+      <div id="matrix-content"></div>
+    </div>
+  </div>
+
+  <div class="export-bar">
+    <div class="progress-text" id="progress-text">0 of 72 items reviewed</div>
+    <div class="export-actions">
+      <button class="export-btn secondary" onclick="expandAll()">Expand All</button>
+      <button class="export-btn secondary" onclick="collapseAll()">Collapse All</button>
+      <button class="export-btn secondary" onclick="exportReview()">Download JSON</button>
+      <button class="export-btn" id="submit-btn" onclick="submitReview()">Submit Review</button>
+    </div>
+  </div>
+
+  <script>
+    // ═══════════════════════════════════════════════
+    // CONFIGURATION — Paste your Google Apps Script web app URL here
+    // ═══════════════════════════════════════════════
+    const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzLakZbRrnBscCT-yZXKB6WO5xIW86bwcrUHtDdBljLYWcqzTJuPOonWHfmeIMMRVh2/exec';
+    // ═══════════════════════════════════════════════
+
+    // ── Embedded data ──
+    const rulesData = {"framework": "Digital Personal Data Protection Act, 2023 & DPDP Rules, 2025", "extracted_at": "2026-05-01T10:00:00Z", "source_file": ["DPDPA_2023_official.pdf", "DPDP_Rules_2025_English_only.pdf"], "rules": [{"id": "RULE-001", "section": "Rule 3(a)", "requirement": "The notice given by the Data Fiduciary to the Data Principal must be presented independently — understandable without reference to any other information the Data Fiduciary has made or may make available.", "keywords": ["notice", "Data Fiduciary", "Data Principal", "independent", "standalone"], "severity": "High", "active": true}, {"id": "RULE-002", "section": "Rule 3(b)", "requirement": "The notice must give, in clear and plain language, a fair account of the details necessary for informed consent, including at minimum: (i) an itemised description of the personal data to be processed, and (ii) the specified purpose(s) of processing and specific description of goods/services or uses enabled.", "keywords": ["notice", "plain language", "itemised description", "personal data", "purpose", "consent"], "severity": "Critical", "active": true}, {"id": "RULE-003", "section": "Rule 3(c)", "requirement": "The notice must provide the particular communication link (website or app) and description of other means using which the Data Principal may: (i) withdraw consent with ease comparable to how consent was given, (ii) exercise rights under the Act, and (iii) make a complaint to the Board.", "keywords": ["notice", "withdraw consent", "rights", "complaint", "communication link"], "severity": "High", "active": true}, {"id": "RULE-004", "section": "Rule 4(1)–(3)", "requirement": "A Consent Manager must be registered with the Board, meeting all conditions in Part A of the First Schedule (including being a company incorporated in India, net worth ≥ ₹2 crore, sound management, certified interoperable platform). The Board may reject non-qualifying applications.", "keywords": ["Consent Manager", "registration", "Board", "First Schedule", "net worth", "certification"], "severity": "Critical", "active": true}, {"id": "RULE-005", "section": "Rule 4(3), First Schedule Part B", "requirement": "A registered Consent Manager must comply with all obligations in Part B of the First Schedule, including: enabling consent management, maintaining records for at least 7 years, not sub-contracting obligations, acting in fiduciary capacity, avoiding conflict of interest, publishing transparency disclosures, and maintaining audit mechanisms.", "keywords": ["Consent Manager", "obligations", "records", "fiduciary", "conflict of interest", "audit", "transparency"], "severity": "Critical", "active": true}, {"id": "RULE-006", "section": "Rule 5(1), Second Schedule", "requirement": "Processing of personal data by the State or its instrumentalities for provision of subsidy, benefit, service, certificate, licence or permit must follow the standards in the Second Schedule — including lawfulness, purpose limitation, data minimisation, accuracy, retention limits, security safeguards, intimation to Data Principal, and accountability.", "keywords": ["State", "instrumentalities", "subsidy", "benefit", "service", "Second Schedule", "standards"], "severity": "High", "active": true}, {"id": "RULE-007", "section": "Rule 6(1)(a)", "requirement": "The Data Fiduciary must secure personal data through encryption, obfuscation, masking, or virtual tokens mapped to that data.", "keywords": ["security", "encryption", "obfuscation", "masking", "virtual tokens", "personal data"], "severity": "Critical", "active": true}, {"id": "RULE-008", "section": "Rule 6(1)(b)", "requirement": "The Data Fiduciary must implement appropriate measures to control access to computer resources used by the Data Fiduciary or its Data Processor.", "keywords": ["access control", "computer resources", "Data Processor", "security"], "severity": "Critical", "active": true}, {"id": "RULE-009", "section": "Rule 6(1)(c)", "requirement": "The Data Fiduciary must maintain visibility on personal data access through appropriate logs, monitoring, and review — enabling detection of unauthorised access, investigation, and remediation.", "keywords": ["logs", "monitoring", "review", "unauthorised access", "detection", "remediation"], "severity": "Critical", "active": true}, {"id": "RULE-010", "section": "Rule 6(1)(d)", "requirement": "The Data Fiduciary must implement reasonable measures for continued processing in the event of compromise to confidentiality, integrity, or availability of personal data, such as data backups.", "keywords": ["business continuity", "data backup", "confidentiality", "integrity", "availability"], "severity": "High", "active": true}, {"id": "RULE-011", "section": "Rule 6(1)(e)", "requirement": "The Data Fiduciary must retain logs and personal data for a minimum of one year for detection of unauthorised access, investigation, remediation, and continued processing — unless compliance with other law requires otherwise.", "keywords": ["log retention", "one year", "personal data retention", "unauthorised access"], "severity": "High", "active": true}, {"id": "RULE-012", "section": "Rule 6(1)(f)", "requirement": "The Data Fiduciary must include appropriate provisions in its contract with any Data Processor for taking reasonable security safeguards.", "keywords": ["Data Processor", "contract", "security safeguards", "contractual provisions"], "severity": "High", "active": true}, {"id": "RULE-013", "section": "Rule 6(1)(g)", "requirement": "The Data Fiduciary must implement appropriate technical and organisational measures to ensure effective observance of all security safeguards.", "keywords": ["technical measures", "organisational measures", "security safeguards", "implementation"], "severity": "High", "active": true}, {"id": "RULE-014", "section": "Rule 7(1)", "requirement": "On becoming aware of a personal data breach, the Data Fiduciary must intimate each affected Data Principal without delay — in a concise, clear, and plain manner — providing: (a) description of breach, (b) consequences, (c) measures implemented/being implemented, (d) safety measures the Data Principal may take, and (e) business contact of a person able to respond.", "keywords": ["data breach", "notification", "Data Principal", "intimation", "without delay"], "severity": "Critical", "active": true}, {"id": "RULE-015", "section": "Rule 7(2)", "requirement": "On becoming aware of a personal data breach, the Data Fiduciary must intimate the Board: (a) without delay — a description of the breach; (b) within 72 hours — updated details, facts/circumstances, mitigation measures, findings on the person who caused the breach, remedial measures, and a report on intimations given to Data Principals.", "keywords": ["data breach", "Board notification", "72 hours", "incident report", "remedial measures"], "severity": "Critical", "active": true}, {"id": "RULE-016", "section": "Rule 8(1), Third Schedule", "requirement": "Specified classes of Data Fiduciaries (e-commerce entities with ≥2 crore users, online gaming intermediaries with ≥50 lakh users, social media intermediaries with ≥2 crore users) must erase personal data if the Data Principal has not approached or exercised rights for three years — unless retention is required by law.", "keywords": ["data erasure", "retention period", "three years", "e-commerce", "social media", "online gaming", "Third Schedule"], "severity": "High", "active": true}, {"id": "RULE-017", "section": "Rule 8(2)", "requirement": "At least 48 hours before erasure under Rule 8, the Data Fiduciary must inform the Data Principal that their personal data will be erased upon completion of the period, unless they log in or initiate contact.", "keywords": ["erasure notice", "48 hours", "Data Principal", "pre-erasure intimation"], "severity": "Medium", "active": true}, {"id": "RULE-018", "section": "Rule 8(3), Seventh Schedule", "requirement": "The Data Fiduciary must retain personal data, associated traffic data, and processing logs for a minimum of one year from the date of processing, for purposes specified in the Seventh Schedule, after which the data must be erased unless further retention is required by law.", "keywords": ["retention", "one year", "traffic data", "logs", "Seventh Schedule", "erasure"], "severity": "High", "active": true}, {"id": "RULE-019", "section": "Rule 9", "requirement": "Every Data Fiduciary must prominently publish on its website or app the business contact information of the Data Protection Officer (if applicable) or a person able to answer Data Principal questions about processing. This must also be included in every response to a rights-exercise communication.", "keywords": ["contact information", "Data Protection Officer", "website", "app", "publish"], "severity": "Medium", "active": true}, {"id": "RULE-020", "section": "Rule 10(1)", "requirement": "Before processing personal data of a child, the Data Fiduciary must obtain verifiable consent of the parent, adopting appropriate technical and organisational measures and observing due diligence to verify the parent is an identifiable adult — by reference to reliable identity/age details held by the Data Fiduciary, or voluntarily provided by the individual or via an authorised entity/virtual token.", "keywords": ["child", "verifiable consent", "parent", "age verification", "identity verification"], "severity": "Critical", "active": true}, {"id": "RULE-021", "section": "Rule 11(1)", "requirement": "When obtaining verifiable consent from a lawful guardian of a person with disability, the Data Fiduciary must observe due diligence to verify the guardian is appointed by a court, designated authority, or local level committee under applicable guardianship law.", "keywords": ["person with disability", "lawful guardian", "verifiable consent", "guardianship", "due diligence"], "severity": "Critical", "active": true}, {"id": "RULE-022", "section": "Rule 12, Fourth Schedule", "requirement": "Certain classes of Data Fiduciaries (clinical establishments, healthcare professionals, educational institutions, child care providers, transport providers for children) are exempt from sub-sections (1) and (3) of section 9 of the Act, subject to conditions in the Fourth Schedule — processing must be restricted to the specific permitted purpose (e.g., health services, safety tracking).", "keywords": ["exemption", "child data", "healthcare", "educational institution", "Fourth Schedule", "conditions"], "severity": "Medium", "active": true}, {"id": "RULE-023", "section": "Rule 13(1)", "requirement": "A Significant Data Fiduciary must undertake a Data Protection Impact Assessment (DPIA) and an audit once every 12 months to ensure effective observance of the Act and Rules.", "keywords": ["Significant Data Fiduciary", "DPIA", "audit", "annual", "12 months"], "severity": "Critical", "active": true}, {"id": "RULE-024", "section": "Rule 13(2)", "requirement": "A Significant Data Fiduciary must cause the DPIA and audit report (containing significant observations) to be furnished to the Board.", "keywords": ["DPIA report", "audit report", "Board", "Significant Data Fiduciary"], "severity": "High", "active": true}, {"id": "RULE-025", "section": "Rule 13(3)", "requirement": "A Significant Data Fiduciary must observe due diligence to verify that its technical measures (including algorithmic software) for hosting, display, uploading, modification, publishing, transmission, storage, updating, or sharing of personal data are not likely to pose a risk to the rights of Data Principals.", "keywords": ["algorithmic risk", "technical measures", "due diligence", "Data Principal rights", "Significant Data Fiduciary"], "severity": "High", "active": true}, {"id": "RULE-026", "section": "Rule 13(4)", "requirement": "A Significant Data Fiduciary must ensure that personal data specified by the Central Government (based on committee recommendations) is processed subject to the restriction that the data and traffic data is not transferred outside the territory of India.", "keywords": ["data localisation", "cross-border transfer", "Significant Data Fiduciary", "India", "restriction"], "severity": "Critical", "active": true}, {"id": "RULE-027", "section": "Rule 14(1)", "requirement": "The Data Fiduciary (and Consent Manager, where applicable) must prominently publish on its website or app: (a) the means by which a Data Principal may request exercise of rights, and (b) the particulars (e.g., username or identifier) required to identify the Data Principal.", "keywords": ["Data Principal rights", "website", "app", "exercise of rights", "identification"], "severity": "High", "active": true}, {"id": "RULE-028", "section": "Rule 14(3)", "requirement": "Every Data Fiduciary and Consent Manager must publish on its website or app a grievance redressal system that responds to Data Principal grievances within a reasonable period not exceeding 90 days, and must implement appropriate technical and organisational measures to ensure effectiveness.", "keywords": ["grievance redressal", "90 days", "Data Principal", "website", "app"], "severity": "High", "active": true}, {"id": "RULE-029", "section": "Rule 14(4)", "requirement": "The Data Fiduciary must enable the Data Principal to nominate one or more individuals for the exercise of rights under the Act, in accordance with the terms of service and applicable law.", "keywords": ["nomination", "Data Principal", "rights", "nominee"], "severity": "Medium", "active": true}, {"id": "RULE-030", "section": "Rule 15", "requirement": "Personal data may be transferred outside India, but the Data Fiduciary must meet such requirements as the Central Government may specify regarding making personal data available to any foreign State, or person/entity under control of or agency of such State.", "keywords": ["cross-border transfer", "foreign State", "Central Government", "requirements"], "severity": "High", "active": true}, {"id": "RULE-031", "section": "Rule 16, Second Schedule", "requirement": "Processing of personal data for research, archiving, or statistical purposes is exempt from the Act only if carried out in accordance with the standards specified in the Second Schedule.", "keywords": ["research", "archiving", "statistical", "exemption", "Second Schedule", "standards"], "severity": "Medium", "active": true}, {"id": "RULE-032", "section": "Rule 22(1)–(2)", "requirement": "Any appeal against a Board order must be filed digitally with the Appellate Tribunal, accompanied by the prescribed fee (payable via UPI or authorised payment system), unless reduced or waived by the Chairperson.", "keywords": ["appeal", "Appellate Tribunal", "digital filing", "fee", "UPI"], "severity": "Low", "active": true}, {"id": "RULE-033", "section": "Rule 23(1), Seventh Schedule", "requirement": "The Central Government may, acting through the authorised person specified in the Seventh Schedule, require any Data Fiduciary or intermediary to furnish information within the specified period. The Data Fiduciary must comply.", "keywords": ["information request", "Central Government", "Seventh Schedule", "furnish information", "Data Fiduciary"], "severity": "High", "active": true}, {"id": "RULE-034", "section": "Rule 23(2)", "requirement": "Where disclosure of information furnished to the Central Government is likely to affect sovereignty, integrity, or security of India, the Data Fiduciary or intermediary must not disclose such furnishing to the affected Data Principal or any other person except with prior written permission of the authorised person.", "keywords": ["non-disclosure", "sovereignty", "security", "Central Government", "confidentiality"], "severity": "Critical", "active": true}, {"id": "RULE-035", "section": "First Schedule, Part B, Item 2", "requirement": "The Consent Manager must ensure that the manner of sharing personal data is such that its contents are not readable by the Consent Manager itself.", "keywords": ["Consent Manager", "data privacy", "not readable", "sharing"], "severity": "Critical", "active": true}, {"id": "RULE-036", "section": "First Schedule, Part B, Items 3–4", "requirement": "The Consent Manager must maintain records of consents given/denied/withdrawn, notices preceding consent requests, and sharing of personal data — for at least 7 years. These records must be accessible to the Data Principal and available in machine-readable form on request.", "keywords": ["Consent Manager", "records", "7 years", "consent log", "machine-readable"], "severity": "High", "active": true}, {"id": "RULE-037", "section": "First Schedule, Part B, Items 9–10", "requirement": "The Consent Manager must avoid conflict of interest with Data Fiduciaries and ensure no conflict arises from directors, key managerial personnel, or senior management holding directorship, financial interest, employment, or beneficial ownership in Data Fiduciaries.", "keywords": ["Consent Manager", "conflict of interest", "directors", "beneficial ownership"], "severity": "High", "active": true}, {"id": "RULE-038", "section": "First Schedule, Part B, Item 12", "requirement": "The Consent Manager must have effective audit mechanisms to review, monitor, evaluate, and report to the Board — periodically and on demand — on technical/organisational controls, continued fulfilment of registration conditions, and adherence to obligations.", "keywords": ["Consent Manager", "audit", "Board", "reporting", "controls"], "severity": "High", "active": true}, {"id": "RULE-039", "section": "Act, Section 4(1)", "requirement": "A person may process the personal data of a Data Principal only for a lawful purpose — either with consent of the Data Principal or for certain legitimate uses under Section 7. Processing without a lawful basis is prohibited.", "keywords": ["lawful purpose", "processing", "consent", "legitimate uses", "legal basis"], "severity": "Critical", "active": true}, {"id": "RULE-040", "section": "Act, Section 5(2)", "requirement": "Where a Data Principal gave consent before the commencement of the Act, the Data Fiduciary must, as soon as reasonably practicable, give a notice informing the Data Principal of the personal data processed, its purpose, rights under the Act, and complaint mechanisms.", "keywords": ["legacy consent", "retrospective notice", "pre-commencement", "notice"], "severity": "High", "active": true}, {"id": "RULE-041", "section": "Act, Section 5(3)", "requirement": "The Data Fiduciary must give the Data Principal the option to access the notice in English or any language specified in the Eighth Schedule to the Constitution.", "keywords": ["language", "Eighth Schedule", "notice", "multilingual", "accessibility"], "severity": "Medium", "active": true}, {"id": "RULE-042", "section": "Act, Section 6(1)", "requirement": "Consent given by the Data Principal must be free, specific, informed, unconditional, and unambiguous with a clear affirmative action. Consent must be limited to such personal data as is necessary for the specified purpose.", "keywords": ["consent", "free", "specific", "informed", "unconditional", "data minimisation"], "severity": "Critical", "active": true}, {"id": "RULE-043", "section": "Act, Section 6(3)", "requirement": "Every request for consent must be presented in clear and plain language, with the option to access it in English or any Eighth Schedule language, and must include contact details of the Data Protection Officer or authorised person.", "keywords": ["consent request", "plain language", "multilingual", "DPO contact"], "severity": "High", "active": true}, {"id": "RULE-044", "section": "Act, Section 6(4)–(6)", "requirement": "The Data Principal has the right to withdraw consent at any time with ease comparable to how consent was given. Upon withdrawal, the Data Fiduciary must cease and cause its Data Processors to cease processing within a reasonable time, unless processing is authorised by law.", "keywords": ["consent withdrawal", "cease processing", "Data Processor", "reasonable time"], "severity": "Critical", "active": true}, {"id": "RULE-045", "section": "Act, Section 6(10)", "requirement": "Where consent is the basis for processing and a question arises in a proceeding, the Data Fiduciary bears the burden of proof to demonstrate that notice was given and consent was obtained in accordance with the Act.", "keywords": ["burden of proof", "consent", "notice", "evidence", "proceeding"], "severity": "High", "active": true}, {"id": "RULE-046", "section": "Act, Section 8(1)", "requirement": "The Data Fiduciary is responsible for complying with the Act and Rules in respect of any processing undertaken by it or on its behalf by a Data Processor, irrespective of any agreement to the contrary or failure of the Data Principal to carry out duties.", "keywords": ["Data Fiduciary responsibility", "Data Processor", "compliance", "accountability"], "severity": "Critical", "active": true}, {"id": "RULE-047", "section": "Act, Section 8(2)", "requirement": "A Data Fiduciary may engage a Data Processor to process personal data on its behalf only under a valid contract.", "keywords": ["Data Processor", "valid contract", "engagement", "processing"], "severity": "High", "active": true}, {"id": "RULE-048", "section": "Act, Section 8(3)", "requirement": "Where personal data processed by a Data Fiduciary is likely to be used to make a decision affecting the Data Principal or disclosed to another Data Fiduciary, the Data Fiduciary must ensure completeness, accuracy, and consistency of the data.", "keywords": ["data quality", "completeness", "accuracy", "consistency", "decision-making", "disclosure"], "severity": "High", "active": true}, {"id": "RULE-049", "section": "Act, Section 9(2)", "requirement": "A Data Fiduciary shall not undertake processing of personal data that is likely to cause any detrimental effect on the well-being of a child.", "keywords": ["child", "well-being", "detrimental effect", "prohibition"], "severity": "Critical", "active": true}, {"id": "RULE-050", "section": "Act, Section 9(3)", "requirement": "A Data Fiduciary shall not undertake tracking or behavioural monitoring of children or targeted advertising directed at children.", "keywords": ["child", "tracking", "behavioural monitoring", "targeted advertising", "prohibition"], "severity": "Critical", "active": true}, {"id": "RULE-051", "section": "Act, Section 10(2)(a)", "requirement": "A Significant Data Fiduciary must appoint a Data Protection Officer who is based in India, represents the SDF under the Act, is responsible to the Board of Directors, and serves as the point of contact for grievance redressal.", "keywords": ["Data Protection Officer", "DPO", "Significant Data Fiduciary", "India-based", "appointment"], "severity": "Critical", "active": true}, {"id": "RULE-052", "section": "Act, Section 10(2)(b)", "requirement": "A Significant Data Fiduciary must appoint an independent data auditor to carry out data audit evaluating compliance with the Act.", "keywords": ["independent data auditor", "data audit", "Significant Data Fiduciary", "compliance"], "severity": "High", "active": true}, {"id": "RULE-053", "section": "Act, Section 11(1)", "requirement": "The Data Principal has the right to obtain from the Data Fiduciary: (a) a summary of personal data being processed, (b) identities of all Data Fiduciaries and Data Processors with whom data was shared plus a description of data shared, and (c) any other prescribed information.", "keywords": ["right to access", "summary", "data sharing", "Data Principal rights"], "severity": "High", "active": true}, {"id": "RULE-054", "section": "Act, Section 12(1)–(3)", "requirement": "The Data Principal has the right to correction of inaccurate or misleading data, completion of incomplete data, updating of data, and erasure of personal data (unless retention is required for the specified purpose or by law).", "keywords": ["right to correction", "right to erasure", "data accuracy", "Data Principal rights"], "severity": "High", "active": true}, {"id": "RULE-055", "section": "Act, Schedule — Penalty Provisions", "requirement": "The Data Fiduciary faces monetary penalties up to ₹250 crore for breach of security safeguards, up to ₹200 crore for breach notification failure, up to ₹200 crore for breach of child data obligations, up to ₹150 crore for SDF obligation breaches, and up to ₹50 crore for other breaches.", "keywords": ["penalty", "monetary", "fine", "Schedule", "enforcement"], "severity": "Critical", "active": true}]};
+
+    const checklistData = {"framework": "Digital Personal Data Protection Act, 2023 & DPDP Rules, 2025", "generated_at": "2026-05-01T10:30:00Z", "coverage_note": "55 rules mapped across 17 checklist items (Act + Rules combined). All rules covered.", "checklist": [{"id": "CHK-001", "evidence_item": "Privacy notice / consent notice documentation", "evidence_type": "Document", "responsible_party": "Legal / Data Privacy Office", "rule_ids": ["RULE-001", "RULE-002", "RULE-003", "RULE-040", "RULE-041", "RULE-043"], "description": "Standalone privacy notices given to Data Principals — including retrospective notices for pre-Act consent — showing itemised personal data descriptions, specified purposes, and clearly linked mechanisms for consent withdrawal, rights exercise, and complaint filing. Must be available in English and Eighth Schedule languages, in clear and plain language, with DPO contact details."}, {"id": "CHK-002", "evidence_item": "Consent Manager registration and compliance records", "evidence_type": "Document", "responsible_party": "Consent Manager entity / Compliance Officer", "rule_ids": ["RULE-004", "RULE-005", "RULE-035", "RULE-036", "RULE-037", "RULE-038"], "description": "Board registration certificate, proof of meeting First Schedule Part A conditions (incorporation, net worth ≥ ₹2 crore, certified interoperable platform), and evidence of ongoing Part B obligations: consent logs maintained for 7+ years, conflict-of-interest disclosures, data unreadability controls, and periodic audit reports submitted to the Board."}, {"id": "CHK-003", "evidence_item": "Data security policy and technical safeguards documentation", "evidence_type": "Document", "responsible_party": "IT Security / CISO Office", "rule_ids": ["RULE-007", "RULE-008", "RULE-009", "RULE-013"], "description": "Documented security policy covering encryption/obfuscation/masking of personal data, access control measures for computer resources, logging and monitoring systems for unauthorised access detection, and evidence of technical and organisational measures ensuring effective observance."}, {"id": "CHK-004", "evidence_item": "Access logs, monitoring records, and log retention evidence", "evidence_type": "Record", "responsible_party": "IT Security / Infrastructure Team", "rule_ids": ["RULE-009", "RULE-011", "RULE-018"], "description": "Access logs showing who accessed personal data and when, monitoring dashboards or reports showing review activity, and evidence that logs and personal data are retained for a minimum of one year from the date of processing."}, {"id": "CHK-005", "evidence_item": "Business continuity and data backup records", "evidence_type": "Record", "responsible_party": "IT Operations / Infrastructure Team", "rule_ids": ["RULE-010"], "description": "Evidence of data backup policies and procedures, backup testing records, and disaster recovery plans ensuring continued processing if confidentiality, integrity, or availability of personal data is compromised."}, {"id": "CHK-006", "evidence_item": "Data Processor contracts with security safeguard provisions", "evidence_type": "Document", "responsible_party": "Legal / Procurement / Vendor Management", "rule_ids": ["RULE-012", "RULE-047"], "description": "Valid contracts with each Data Processor containing explicit provisions requiring reasonable security safeguards, and establishing the lawful basis for the Data Processor to process personal data on the Data Fiduciary's behalf."}, {"id": "CHK-007", "evidence_item": "Personal data breach notification records and incident response plan", "evidence_type": "Record", "responsible_party": "Data Privacy Office / IT Security / Legal", "rule_ids": ["RULE-014", "RULE-015"], "description": "Incident response plan documenting the breach notification process, records of breach notifications sent to affected Data Principals (without delay) and to the Board (initial + within 72 hours), including breach descriptions, consequences, mitigation measures, and remediation actions."}, {"id": "CHK-008", "evidence_item": "Data retention and erasure policy with execution evidence", "evidence_type": "Document", "responsible_party": "Data Privacy Office / IT Operations", "rule_ids": ["RULE-016", "RULE-017", "RULE-018"], "description": "Data retention policy specifying retention periods by data class (including the 3-year inactivity threshold for qualifying platforms and the 1-year minimum log retention), evidence of pre-erasure notifications sent 48 hours before deletion, and records of actual data erasure executed per policy."}, {"id": "CHK-009", "evidence_item": "Published DPO / contact person details on website and app", "evidence_type": "Attestation", "responsible_party": "Data Privacy Office / Web/App Team", "rule_ids": ["RULE-019"], "description": "Screenshot or evidence showing prominently published business contact information of the Data Protection Officer (or designated contact person) on the organisation's website and app, and inclusion of the same in responses to rights-exercise communications."}, {"id": "CHK-010", "evidence_item": "Child and guardian consent verification procedures and records", "evidence_type": "Record", "responsible_party": "Product / Legal / Data Privacy Office", "rule_ids": ["RULE-020", "RULE-021", "RULE-022", "RULE-049", "RULE-050"], "description": "Documentation of technical and organisational measures for verifying parental consent (including identity/age verification mechanisms), records of guardian verification for persons with disability, evidence that processing does not cause detrimental effect on child well-being, and confirmation that tracking/behavioural monitoring/targeted advertising directed at children is not undertaken. Where Fourth Schedule exemptions are claimed, evidence that processing is restricted to permitted conditions."}, {"id": "CHK-011", "evidence_item": "DPIA and annual audit reports (Significant Data Fiduciary)", "evidence_type": "Document", "responsible_party": "Data Privacy Office / Internal Audit / External Auditor", "rule_ids": ["RULE-023", "RULE-024", "RULE-025", "RULE-051", "RULE-052"], "description": "Appointment letter of India-based Data Protection Officer responsible to the Board of Directors, appointment of an independent data auditor, annual DPIA report and compliance audit report covering all provisions of the Act and Rules including algorithmic risk assessment. Reports must contain significant observations and be furnished to the Board."}, {"id": "CHK-012", "evidence_item": "Cross-border data transfer compliance records", "evidence_type": "Document", "responsible_party": "Legal / Data Privacy Office / IT", "rule_ids": ["RULE-026", "RULE-030"], "description": "Records demonstrating compliance with cross-border transfer restrictions: for Significant Data Fiduciaries, evidence that specified personal data and traffic data are not transferred outside India; for all Data Fiduciaries, evidence of meeting Central Government requirements for transfers involving foreign States."}, {"id": "CHK-013", "evidence_item": "Data Principal rights facilitation and grievance redressal mechanism", "evidence_type": "Document", "responsible_party": "Legal / Data Privacy Office / Customer Support", "rule_ids": ["RULE-027", "RULE-028", "RULE-029", "RULE-053", "RULE-054"], "description": "Published mechanisms (on website/app) for Data Principals to exercise rights including: right to access (summary of data, identities of recipients), right to correction/completion/updating/erasure, nomination of individuals for rights exercise, and a grievance redressal system responding within 90 days."}, {"id": "CHK-014", "evidence_item": "Government information request compliance and confidentiality records", "evidence_type": "Record", "responsible_party": "Legal / Data Privacy Office / Senior Management", "rule_ids": ["RULE-006", "RULE-031", "RULE-032", "RULE-033", "RULE-034"], "description": "Records of information requests received from the Central Government under the Seventh Schedule, evidence of timely compliance, records of non-disclosure directions received and adhered to (where sovereignty/security is involved), and any appeal filings with the Appellate Tribunal. Also covers evidence that State instrumentality processing and research/archiving/statistical processing meet Second Schedule standards."}, {"id": "CHK-015", "evidence_item": "Lawful basis and consent management records", "evidence_type": "Record", "responsible_party": "Legal / Data Privacy Office / Product", "rule_ids": ["RULE-039", "RULE-042", "RULE-044", "RULE-045"], "description": "Records demonstrating a lawful basis for each category of processing (consent or legitimate use under Section 7). For consent-based processing: evidence that consent is free, specific, informed, unconditional, and unambiguous with clear affirmative action, limited to data necessary for the specified purpose. Consent withdrawal mechanisms with ease-of-withdrawal comparable to ease-of-granting. Records sufficient to discharge burden of proof in proceedings."}, {"id": "CHK-016", "evidence_item": "Data Fiduciary accountability and data quality framework", "evidence_type": "Document", "responsible_party": "Data Privacy Office / Data Governance", "rule_ids": ["RULE-046", "RULE-048"], "description": "Documentation establishing the Data Fiduciary's accountability for all processing (including by Data Processors), and data quality procedures ensuring completeness, accuracy, and consistency of personal data — particularly for data used in decision-making affecting Data Principals or disclosed to other Data Fiduciaries."}, {"id": "CHK-017", "evidence_item": "Penalty exposure assessment and compliance risk register", "evidence_type": "Document", "responsible_party": "Legal / Data Privacy Office / Risk Management", "rule_ids": ["RULE-055"], "description": "Assessment mapping each compliance obligation to the corresponding penalty provision in the Act's Schedule (up to ₹250 crore for security breaches, ₹200 crore for notification/child data breaches, ₹150 crore for SDF breaches, ₹50 crore for other breaches), with risk ratings and mitigation measures."}]};
+
+    // ── State ──
+    let currentReviewer = { name: '', email: '' };
+    const allReviews = {};  // keyed by reviewer email, then item id
+    let activeTab = 'rules';
+    let ruleFilter = 'all';
+    let chkFilter = 'all';
+    let submitted = false;
+
+    // ── Build rule index ──
+    const ruleIndex = {};
+    rulesData.rules.forEach(r => ruleIndex[r.id] = r);
+
+    // ── Reviewer helpers ──
+    function getMyReviews() {
+      if (!currentReviewer.email) return {};
+      if (!allReviews[currentReviewer.email]) allReviews[currentReviewer.email] = {};
+      return allReviews[currentReviewer.email];
+    }
+
+    function getInitials(name) {
+      return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    }
+
+    function getAvatarColor(email) {
+      const colors = ['#2563eb', '#7c3aed', '#dc2626', '#d97706', '#16a34a', '#0891b2', '#be185d', '#4f46e5'];
+      let hash = 0;
+      for (let i = 0; i < email.length; i++) hash = email.charCodeAt(i) + ((hash << 5) - hash);
+      return colors[Math.abs(hash) % colors.length];
+    }
+
+    function getOtherReviews(itemId) {
+      const others = [];
+      Object.entries(allReviews).forEach(([email, reviews]) => {
+        if (email === currentReviewer.email) return;
+        if (reviews[itemId] && reviews[itemId].status) {
+          others.push({ ...reviews[itemId], email });
+        }
+      });
+      return others;
+    }
+
+    // ── Gate ──
+    document.getElementById('gate-name').addEventListener('input', validateGate);
+    document.getElementById('gate-email').addEventListener('input', validateGate);
+    document.getElementById('gate-name').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('gate-email').focus(); });
+    document.getElementById('gate-email').addEventListener('keydown', e => { if (e.key === 'Enter' && !document.getElementById('gate-btn').disabled) enterReview(); });
+
+    function validateGate() {
+      const name = document.getElementById('gate-name').value.trim();
+      const email = document.getElementById('gate-email').value.trim();
+      document.getElementById('gate-btn').disabled = !name || !email || !email.includes('@');
+    }
+
+    function enterReview() {
+      const name = document.getElementById('gate-name').value.trim();
+      const email = document.getElementById('gate-email').value.trim();
+      if (!name || !email) return;
+
+      currentReviewer = { name, email };
+      if (!allReviews[email]) allReviews[email] = {};
+      submitted = false;
+
+      document.getElementById('reviewer-gate').classList.add('hidden');
+      document.getElementById('reviewer-info').style.display = 'flex';
+      document.getElementById('reviewer-name-display').textContent = name;
+      const avatar = document.getElementById('reviewer-avatar');
+      avatar.textContent = getInitials(name);
+      avatar.style.background = getAvatarColor(email);
+
+      document.getElementById('config-banner').classList.toggle('hidden', !!WEBHOOK_URL);
+
+      renderRules();
+      renderChecklist();
+      updateStats();
+    }
+
+    function changeReviewer() {
+      document.getElementById('reviewer-gate').classList.remove('hidden');
+      document.getElementById('gate-name').value = '';
+      document.getElementById('gate-email').value = '';
+      document.getElementById('gate-btn').disabled = true;
+      document.getElementById('gate-name').focus();
+    }
+
+    // ── Rendering ──
+    function renderReviewSection(itemId) {
+      const myReviews = getMyReviews();
+      const review = myReviews[itemId] || {};
+      const others = getOtherReviews(itemId);
+
+      let html = `<div class="review-section">`;
+      html += `<div class="review-section-title">Your review</div>`;
+      html += `<div class="review-buttons">
+    <button class="review-btn ${review.status === 'approved' ? 'selected-approved' : ''}" onclick="setReview('${itemId}', 'approved')">✓ Approve</button>
+    <button class="review-btn ${review.status === 'flagged' ? 'selected-flagged' : ''}" onclick="setReview('${itemId}', 'flagged')">⚑ Needs Edit</button>
+    <button class="review-btn ${review.status === 'rejected' ? 'selected-rejected' : ''}" onclick="setReview('${itemId}', 'rejected')">✕ Reject</button>
+  </div>`;
+      html += `<textarea class="comment-input" placeholder="Your comment (optional)..." oninput="setComment('${itemId}', this.value)">${review.comment || ''}</textarea>`;
+
+      if (others.length > 0) {
+        html += `<div class="previous-reviews">`;
+        html += `<div class="review-section-title" style="margin-top:14px">Other reviewers</div>`;
+        others.forEach(o => {
+          html += `<div class="prev-review">
+        <div class="prev-reviewer-avatar" style="background:${getAvatarColor(o.email)}">${getInitials(o.reviewerName || o.email)}</div>
+        <div class="prev-review-content">
+          <div class="prev-review-header">
+            <span class="prev-review-name">${o.reviewerName || o.email}</span>
+            <span class="prev-review-status ${o.status}">${o.status}</span>
+          </div>
+          ${o.comment ? `<div class="prev-review-comment">${o.comment}</div>` : ''}
+          ${o.timestamp ? `<div class="prev-review-time">${new Date(o.timestamp).toLocaleString()}</div>` : ''}
+        </div>
+      </div>`;
+        });
+        html += `</div>`;
+      }
+
+      html += `</div>`;
+      return html;
+    }
+
+    function renderRules() {
+      const container = document.getElementById('rules-list');
+      const search = (document.getElementById('rules-search').value || '').toLowerCase();
+      const myReviews = getMyReviews();
+      let html = '';
+      let visible = 0;
+
+      rulesData.rules.forEach(rule => {
+        if (ruleFilter !== 'all' && rule.severity !== ruleFilter) return;
+        if (search && !rule.requirement.toLowerCase().includes(search) &&
+          !rule.id.toLowerCase().includes(search) &&
+          !rule.section.toLowerCase().includes(search) &&
+          !rule.keywords.some(k => k.toLowerCase().includes(search))) return;
+
+        visible++;
+        const review = myReviews[rule.id] || {};
+        const statusClass = review.status ? `status-${review.status}` : '';
+
+        html += `
+      <div class="rule-card ${statusClass}" id="card-${rule.id}">
+        <div class="card-header" onclick="toggleCard('${rule.id}')">
+          <span class="card-id">${rule.id}</span>
+          <span class="card-title">${rule.requirement.substring(0, 120)}${rule.requirement.length > 120 ? '…' : ''}</span>
+          <div class="card-meta">
+            <span class="severity-badge severity-${rule.severity}">${rule.severity}</span>
+            <span class="expand-icon" id="icon-${rule.id}">▶</span>
+          </div>
+        </div>
+        <div class="card-body" id="body-${rule.id}">
+          <div class="detail-row">
+            <span class="detail-label">Section</span>
+            <span class="detail-value">${rule.section}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Requirement</span>
+            <span class="detail-value">${rule.requirement}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Keywords</span>
+            <span class="detail-value">
+              <span class="keywords">${rule.keywords.map(k => `<span class="keyword">${k}</span>`).join('')}</span>
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Checklist</span>
+            <span class="detail-value">
+              ${checklistData.checklist.filter(c => c.rule_ids.includes(rule.id)).map(c => `<a class="rule-link" onclick="event.stopPropagation(); switchTab('checklist'); scrollToCard('${c.id}')">${c.id}</a>`).join(' ')}
+            </span>
+          </div>
+          ${renderReviewSection(rule.id)}
+        </div>
+      </div>`;
+      });
+
+      if (visible === 0) html = '<div class="empty-state">No rules match the current filters.</div>';
+      container.innerHTML = html;
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('chk-list');
+      const search = (document.getElementById('chk-search').value || '').toLowerCase();
+      const myReviews = getMyReviews();
+      let html = '';
+      let visible = 0;
+
+      checklistData.checklist.forEach(item => {
+        if (chkFilter !== 'all' && item.evidence_type !== chkFilter) return;
+        if (search && !item.evidence_item.toLowerCase().includes(search) &&
+          !item.id.toLowerCase().includes(search) &&
+          !item.description.toLowerCase().includes(search) &&
+          !item.responsible_party.toLowerCase().includes(search)) return;
+
+        visible++;
+        const review = myReviews[item.id] || {};
+        const statusClass = review.status ? `status-${review.status}` : '';
+
+        html += `
+      <div class="chk-card ${statusClass}" id="card-${item.id}">
+        <div class="card-header" onclick="toggleCard('${item.id}')">
+          <span class="card-id">${item.id}</span>
+          <span class="card-title">${item.evidence_item}</span>
+          <div class="card-meta">
+            <span class="type-badge type-${item.evidence_type}">${item.evidence_type}</span>
+            <span class="expand-icon" id="icon-${item.id}">▶</span>
+          </div>
+        </div>
+        <div class="card-body" id="body-${item.id}">
+          <div class="detail-row">
+            <span class="detail-label">Description</span>
+            <span class="detail-value">${item.description}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Responsible</span>
+            <span class="detail-value">${item.responsible_party}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Rules Covered</span>
+            <span class="detail-value">
+              <span class="chk-rules-list">${item.rule_ids.map(rid => `<a class="rule-link" onclick="event.stopPropagation(); switchTab('rules'); scrollToCard('${rid}')">${rid}</a>`).join(' ')}</span>
+            </span>
+          </div>
+          ${renderReviewSection(item.id)}
+        </div>
+      </div>`;
+      });
+
+      if (visible === 0) html = '<div class="empty-state">No checklist items match the current filters.</div>';
+      container.innerHTML = html;
+    }
+
+    function renderMatrix() {
+      const container = document.getElementById('matrix-content');
+      let html = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;background:var(--surface);border-radius:8px;overflow:hidden">';
+
+      html += '<thead><tr style="background:var(--bg)">';
+      html += '<th style="padding:8px 12px;text-align:left;border:1px solid var(--border);font-weight:600;position:sticky;left:0;background:var(--bg);min-width:90px">Rule</th>';
+      checklistData.checklist.forEach(c => {
+        html += `<th style="padding:8px 6px;text-align:center;border:1px solid var(--border);font-weight:600;writing-mode:vertical-rl;transform:rotate(180deg);min-width:36px;height:120px">${c.id}</th>`;
+      });
+      html += '</tr></thead><tbody>';
+
+      rulesData.rules.forEach(rule => {
+        html += `<tr>`;
+        html += `<td style="padding:6px 12px;border:1px solid var(--border);font-family:monospace;font-size:11px;font-weight:600;position:sticky;left:0;background:var(--surface)">${rule.id}</td>`;
+        checklistData.checklist.forEach(c => {
+          const mapped = c.rule_ids.includes(rule.id);
+          html += `<td style="padding:6px;text-align:center;border:1px solid var(--border);background:${mapped ? 'var(--accent-light)' : 'transparent'}">${mapped ? '●' : ''}</td>`;
+        });
+        html += '</tr>';
+      });
+
+      html += '</tbody></table></div>';
+      html += `<p style="margin-top:12px;font-size:13px;color:var(--text-muted)">${checklistData.coverage_note}</p>`;
+      container.innerHTML = html;
+    }
+
+    // ── Interactions ──
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelector(`.tab[onclick*="${tab}"]`).classList.add('active');
+      document.getElementById(`panel-${tab}`).classList.add('active');
+      if (tab === 'matrix') renderMatrix();
+    }
+
+    function toggleCard(id) {
+      const body = document.getElementById(`body-${id}`);
+      const icon = document.getElementById(`icon-${id}`);
+      if (body.classList.contains('open')) {
+        body.classList.remove('open');
+        icon.textContent = '▶';
+      } else {
+        body.classList.add('open');
+        icon.textContent = '▼';
+      }
+    }
+
+    function scrollToCard(id) {
+      setTimeout(() => {
+        const card = document.getElementById(`card-${id}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const body = document.getElementById(`body-${id}`);
+          const icon = document.getElementById(`icon-${id}`);
+          if (!body.classList.contains('open')) {
+            body.classList.add('open');
+            icon.textContent = '▼';
+          }
+          card.style.boxShadow = '0 0 0 2px var(--accent)';
+          setTimeout(() => card.style.boxShadow = '', 2000);
+        }
+      }, 100);
+    }
+
+    function setReview(id, status) {
+      const myReviews = getMyReviews();
+      if (!myReviews[id]) myReviews[id] = { reviewerName: currentReviewer.name };
+      myReviews[id].status = myReviews[id].status === status ? null : status;
+      myReviews[id].timestamp = new Date().toISOString();
+      submitted = false;
+      updateStats();
+      renderRules();
+      renderChecklist();
+    }
+
+    function setComment(id, comment) {
+      const myReviews = getMyReviews();
+      if (!myReviews[id]) myReviews[id] = { reviewerName: currentReviewer.name };
+      myReviews[id].comment = comment;
+      myReviews[id].timestamp = new Date().toISOString();
+      submitted = false;
+    }
+
+    function setFilter(btn, panel) {
+      const bar = btn.parentElement;
+      bar.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (panel === 'rules') {
+        ruleFilter = btn.dataset.filter;
+        renderRules();
+      } else {
+        chkFilter = btn.dataset.filter;
+        renderChecklist();
+      }
+    }
+
+    function filterRules() { renderRules(); }
+    function filterChecklist() { renderChecklist(); }
+
+    function expandAll() {
+      document.querySelectorAll('.card-body').forEach(b => b.classList.add('open'));
+      document.querySelectorAll('.expand-icon').forEach(i => i.textContent = '▼');
+    }
+
+    function collapseAll() {
+      document.querySelectorAll('.card-body').forEach(b => b.classList.remove('open'));
+      document.querySelectorAll('.expand-icon').forEach(i => i.textContent = '▶');
+    }
+
+    function updateStats() {
+      const myReviews = getMyReviews();
+      const totalItems = rulesData.rules.length + checklistData.checklist.length;
+      let approved = 0, flagged = 0, rejected = 0;
+      Object.values(myReviews).forEach(r => {
+        if (r.status === 'approved') approved++;
+        if (r.status === 'flagged') flagged++;
+        if (r.status === 'rejected') rejected++;
+      });
+      const reviewed = approved + flagged + rejected;
+      document.getElementById('stat-pending').textContent = totalItems - reviewed;
+      document.getElementById('stat-approved').textContent = approved;
+      document.getElementById('stat-flagged').textContent = flagged;
+      document.getElementById('stat-rejected').textContent = rejected;
+      document.getElementById('progress-text').textContent = `${reviewed} of ${totalItems} items reviewed`;
+
+      const submitBtn = document.getElementById('submit-btn');
+      if (submitted) {
+        submitBtn.textContent = '✓ Submitted';
+        submitBtn.classList.add('success');
+      } else {
+        submitBtn.textContent = 'Submit Review';
+        submitBtn.classList.remove('success');
+      }
+    }
+
+    // ── Build payload ──
+    function buildPayload() {
+      const myReviews = getMyReviews();
+      const output = {
+        submitted_at: new Date().toISOString(),
+        framework: rulesData.framework,
+        reviewer: currentReviewer.name,
+        reviewer_email: currentReviewer.email,
+        summary: {
+          total_rules: rulesData.rules.length,
+          total_checklist_items: checklistData.checklist.length,
+          approved: 0, flagged: 0, rejected: 0, pending: 0
+        },
+        rule_reviews: [],
+        checklist_reviews: []
+      };
+
+      rulesData.rules.forEach(r => {
+        const rev = myReviews[r.id] || {};
+        const status = rev.status || 'pending';
+        output.summary[status]++;
+        output.rule_reviews.push({
+          id: r.id,
+          section: r.section,
+          status: status,
+          comment: rev.comment || null
+        });
+      });
+
+      checklistData.checklist.forEach(c => {
+        const rev = myReviews[c.id] || {};
+        const status = rev.status || 'pending';
+        output.summary[status]++;
+        output.checklist_reviews.push({
+          id: c.id,
+          evidence_item: c.evidence_item,
+          status: status,
+          comment: rev.comment || null
+        });
+      });
+
+      return output;
+    }
+
+    // ── Toast ──
+    function showToast(message, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast ${type} show`;
+      setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    // ── Export (local download) ──
+    function exportReview() {
+      const output = buildPayload();
+      const blob = new Blob([JSON.stringify(output, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dpdp_review_${currentReviewer.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Review downloaded', 'success');
+    }
+
+    // ── Submit to Google Sheet ──
+    async function submitReview() {
+      const btn = document.getElementById('submit-btn');
+
+      if (!WEBHOOK_URL) {
+        showToast('No webhook URL configured — download JSON instead', 'error');
+        return;
+      }
+
+      const myReviews = getMyReviews();
+      const reviewedCount = Object.values(myReviews).filter(r => r.status).length;
+      if (reviewedCount === 0) {
+        showToast('No items reviewed yet', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        const payload = buildPayload();
+        const response = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(payload)
+        });
+
+        // no-cors means we can't read the response, so we assume success if no error thrown
+        submitted = true;
+        showToast(`Review submitted — ${reviewedCount} items sent`, 'success');
+      } catch (err) {
+        showToast('Submission failed — try downloading JSON instead', 'error');
+        console.error('Submit error:', err);
+      } finally {
+        btn.disabled = false;
+        updateStats();
+      }
+    }
+
+    // ── Init ──
+    renderRules();
+    renderChecklist();
+    updateStats();
+  </script>
+</body>
+
+</html>
